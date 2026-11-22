@@ -14,6 +14,50 @@
       padding: 0;
     }
 
+    
+    /* =====================================================
+       ANIMATIONS & MOTIONS (from matematica.licaokids.com.br)
+       ===================================================== */
+    @keyframes ctaPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(57, 127, 63, 0.4);
+      }
+      50% {
+        transform: scale(1.028);
+        box-shadow: 0 8px 24px rgba(57, 127, 63, 0.7);
+      }
+    }
+
+    @keyframes premiumPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 18px rgba(44, 170, 51, 0.4);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 8px 26px rgba(44, 170, 51, 0.75);
+      }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes badgeBounce {
+      0%, 100% {
+        transform: translateX(-50%) scale(1);
+      }
+      50% {
+        transform: translateX(-50%) scale(1.08);
+      }
+    }
+
     html {
       scroll-behavior: smooth;
       -webkit-font-smoothing: antialiased;
@@ -143,13 +187,15 @@
       font-weight: 700;
       letter-spacing: 0.1px;
       text-transform: uppercase;
-      transition: filter 0.2s ease;
       cursor: pointer;
       border: none;
+      animation: ctaPulse 2.3s infinite ease-in-out;
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
     }
 
     .btn-cta-dark:hover {
-      filter: brightness(1.06);
+      filter: brightness(1.08);
+      transform: scale(1.04);
     }
 
     .hero-sub-cta {
@@ -904,11 +950,13 @@
       line-height: 1.15;
       text-transform: uppercase;
       margin-bottom: 24px;
-      transition: filter 0.2s ease;
+      animation: premiumPulse 2.2s infinite ease-in-out;
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
     }
 
     .btn-plan-premium:hover {
-      filter: brightness(1.06);
+      filter: brightness(1.08);
+      transform: scale(1.04);
     }
 
     .plan-premium-badges-img {
@@ -1238,11 +1286,13 @@
       font-weight: 600;
       text-transform: uppercase;
       margin-bottom: 198px;
-      transition: filter 0.2s ease;
+      animation: premiumPulse 2.2s infinite ease-in-out;
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
     }
 
     .btn-access-cta:hover {
-      filter: brightness(1.06);
+      filter: brightness(1.08);
+      transform: scale(1.04);
     }
 
     /* FAQ Area */
@@ -1663,7 +1713,7 @@
         svolgere.
       </p>
 
-      <a href="https://pay.hotmart.com/C108608462S?checkoutMode=10" class="btn-cta-dark">SÌ, VOGLIO GARANTIRMI IL MATERIALE</a>
+      <a href="#offerte" class="btn-cta-dark">SÌ, VOGLIO GARANTIRMI IL MATERIALE</a>
 
       <p class="hero-sub-cta">
         Ricevi subito tutto il materiale<br />
@@ -1753,7 +1803,7 @@
       </h2>
 
       <div class="why-photo-wrap">
-        <img src="public/imgi_28_mulher_-_caderno02.png" alt="Insegnante con quaderno Matematica – Le quattro operazioni" />
+        <img src="public/nuova_insegnante_caderno.png" alt="Docente con quaderno Matematica – Le quattro operazioni" />
       </div>
 
       <div class="why-cards-list">
@@ -1888,7 +1938,7 @@
 
         <h4 class="receive-more-title">E TANTO ALTRO!</h4>
 
-        <a href="https://pay.hotmart.com/C108608462S?checkoutMode=10" class="btn-cta-dark">SÌ, VOGLIO GARANTIRMI IL MATERIALE</a>
+        <a href="#offerte" class="btn-cta-dark">SÌ, VOGLIO GARANTIRMI IL MATERIALE</a>
 
         <p class="receive-sub-cta">
           Ricevi subito tutto il materiale direttamente via e-mail
@@ -2171,6 +2221,19 @@
   </footer>
 
   <script>
+    // Smooth Anchor Scroll with offset for #offerte
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === "#" || !targetId) return;
+        const targetEl = document.querySelector(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
     // FAQ Accordion
     document.querySelectorAll('.faq-question').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2179,64 +2242,141 @@
       });
     });
 
-    // Touch / Drag support for the worksheet carousel
-    (function () {
-      const track = document.getElementById('carouselTrack');
-      const slides = track ? Array.from(track.children) : [];
-      if (!track || slides.length === 0) return;
+    // Continuous Infinite Auto-scrolling Carousel with gesture momentum (from matematica.licaokids.com.br)
+    document.addEventListener("DOMContentLoaded", () => {
+      const track = document.getElementById("carouselTrack");
+      if (!track) return;
 
-      let currentIndex = 0;
-      let startX = 0;
-      let isDragging = false;
+      const originalSlides = Array.from(track.children);
+      if (originalSlides.length === 0) return;
+      const groupSize = originalSlides.length;
 
-      function getVisibleCount() {
-        const w = window.innerWidth;
-        if (w <= 480) return 1;
-        if (w <= 768) return 2;
-        if (w <= 1024) return 3;
-        return 5;
-      }
+      // Duplicate twice so we have 3 seamless groups for infinite wrap
+      originalSlides.forEach(slide => track.appendChild(slide.cloneNode(true)));
+      originalSlides.forEach(slide => track.appendChild(slide.cloneNode(true)));
 
-      function updateCarousel() {
-        const slideWidth = slides[0].getBoundingClientRect().width;
-        const style = window.getComputedStyle(track);
-        const gap = parseFloat(style.gap || style.columnGap || 0);
-        const maxIndex = Math.max(0, slides.length - getVisibleCount());
-        if (currentIndex > maxIndex) currentIndex = 0;
-        if (currentIndex < 0) currentIndex = maxIndex;
-        const offset = currentIndex * (slideWidth + gap);
-        track.style.transform = `translateX(-${offset}px)`;
-      }
+      const MS_PER_SLIDE = 4200; // time per slide
+      const RESUME_DELAY = 1400; // ms idle before auto-scroll resumes after drag
+      const RESUME_RAMP = 900;   // ms to ramp up speed
+      const FRICTION_MS = 320;   // fling momentum friction
+      const MAX_FLING = 3;       // max momentum px/ms
+      const VELOCITY_WINDOW = 100;
 
-      track.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        startX = e.clientX;
+      const getStep = () => {
+        const first = track.children[0];
+        const second = track.children[1];
+        if (first && second) {
+          return second.offsetLeft - first.offsetLeft;
+        }
+        return first ? first.getBoundingClientRect().width + 24 : 260;
+      };
+
+      let cachedStep = getStep();
+      const groupWidth = () => groupSize * cachedStep;
+      let position = -groupWidth();
+
+      window.addEventListener("resize", () => {
+        const prevStep = cachedStep;
+        cachedStep = getStep();
+        if (prevStep > 0) position *= (cachedStep / prevStep);
       });
 
-      window.addEventListener('mouseup', (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        const diff = e.clientX - startX;
-        if (Math.abs(diff) > 40) {
-          currentIndex += diff < 0 ? 1 : -1;
-          updateCarousel();
+      let pointerId = null;
+      let pointerType = null;
+      let lastX = 0;
+      let samples = [];
+      let momentum = 0;
+      let releasedAt = -Infinity;
+      let lastTimestamp = null;
+
+      const wrap = () => {
+        const G = groupWidth();
+        if (G > 0) position = (((position % G) + G) % G) - G;
+      };
+      const smoothstep = (t) => t * t * (3 - 2 * t);
+
+      track.style.transition = "none";
+      track.style.transform = `translateX(${position}px)`;
+
+      function frame(timestamp) {
+        if (lastTimestamp === null) lastTimestamp = timestamp;
+        const delta = Math.min(timestamp - lastTimestamp, 50);
+        lastTimestamp = timestamp;
+
+        if (pointerId === null) {
+          const ramp = (timestamp - releasedAt - RESUME_DELAY) / RESUME_RAMP;
+          const autoFactor = smoothstep(Math.min(Math.max(ramp, 0), 1));
+          const autoSpeed = (cachedStep / MS_PER_SLIDE) * autoFactor;
+          position -= (momentum + autoSpeed) * delta;
+          momentum *= Math.exp(-delta / FRICTION_MS);
+          if (Math.abs(momentum) < 0.001) momentum = 0;
         }
+
+        wrap();
+        track.style.transform = `translateX(${position}px)`;
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+
+      const recordSample = (x) => {
+        const now = performance.now();
+        samples.push({ t: now, x });
+        while (samples.length > 1 && now - samples[0].t > VELOCITY_WINDOW) {
+          samples.shift();
+        }
+      };
+
+      track.addEventListener("pointerdown", (e) => {
+        if (pointerId !== null) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        pointerId = e.pointerId;
+        pointerType = e.pointerType;
+        momentum = 0;
+        lastX = e.clientX;
+        samples = [];
+        recordSample(e.clientX);
+        try {
+          track.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        track.style.cursor = "grabbing";
       });
 
-      track.addEventListener('touchstart', (e) => {
-        startX = e.touches[0].clientX;
-      }, { passive: true });
+      track.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== pointerId) return;
+        const dx = e.clientX - lastX;
+        position += dx;
+        lastX = e.clientX;
+        recordSample(e.clientX);
+      });
 
-      track.addEventListener('touchend', (e) => {
-        const diff = e.changedTouches[0].clientX - startX;
-        if (Math.abs(diff) > 40) {
-          currentIndex += diff < 0 ? 1 : -1;
-          updateCarousel();
+      const release = (e) => {
+        if (e.pointerId !== pointerId) return;
+        momentum = 0;
+        if (e.type === "pointerup") {
+          recordSample(e.clientX);
+          const first = samples[0];
+          const last = samples[samples.length - 1];
+          const dt = last.t - first.t;
+          if (dt > 0) {
+            const v = (last.x - first.x) / dt;
+            momentum = Math.max(-MAX_FLING, Math.min(MAX_FLING, -v));
+          }
         }
-      }, { passive: true });
+        pointerId = null;
+        pointerType = null;
+        releasedAt = performance.now();
+        track.style.cursor = "grab";
+      };
 
-      window.addEventListener('resize', updateCarousel);
-    })();
+      track.addEventListener("pointerup", release);
+      track.addEventListener("pointercancel", release);
+      track.addEventListener("lostpointercapture", release);
+
+      track.addEventListener("contextmenu", (e) => {
+        if (pointerType === "touch") e.preventDefault();
+      });
+    });
   </script>
 </body>
 </html>
